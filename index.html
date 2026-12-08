@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>COZY - 커피 주문 앱</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans KR -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans KR', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans KR', sans-serif;
+      background-color: #f1f5f9;
+      color: #1e293b;
+    }
+    /* 커스텀 스크롤바 */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #94a3b8;
+    }
+    @keyframes fadeInScale {
+      from {
+        opacity: 0;
+        transform: scale(0.95) translateY(8px);
+      }
+      to {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+    .animate-modal {
+      animation: fadeInScale 0.2s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center py-0 sm:py-6 px-0 sm:px-4">
+
+  <!-- 메인 앱 컨테이너 (중앙 정렬, 최대 너비 1024px) -->
+  <div id="app" class="w-full max-w-5xl bg-white sm:rounded-2xl shadow-lg overflow-hidden border border-slate-200 flex flex-col min-h-screen sm:min-h-[820px]">
+    
+    <!-- 상단 내비게이션 헤더 -->
+    <header class="bg-[#2563eb] text-white px-5 sm:px-8 py-4 flex items-center justify-between shadow-sm sticky top-0 z-30">
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchTab('order')">
+        <div class="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center backdrop-blur-sm border border-white/25">
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-5 h-5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M17 8h1a4 4 0 1 1 0 8h-1"/>
+            <path d="M3 8h14v9a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4Z"/>
+            <line x1="6" y1="2" x2="6" y2="4"/>
+            <line x1="10" y1="2" x2="10" y2="4"/>
+            <line x1="14" y1="2" x2="14" y2="4"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight leading-none">COZY</h1>
+          <p class="text-[11px] text-blue-100 font-medium mt-0.5 hidden sm:block">Smart Coffee Order System</p>
+        </div>
+      </div>
+
+      <!-- 탭 전환 내비게이션 버튼 -->
+      <nav class="flex items-center gap-2 sm:gap-3" aria-label="화면 전환">
+        <button 
+          id="nav-order" 
+          onclick="switchTab('order')" 
+          class="px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white bg-white text-[#2563eb] shadow-sm cursor-pointer">
+          주문하기
+        </button>
+        <button 
+          id="nav-admin" 
+          onclick="switchTab('admin')" 
+          class="px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white/80 bg-transparent text-white hover:bg-white hover:text-[#2563eb] cursor-pointer relative">
+          관리자
+          <span id="admin-badge" class="hidden absolute -top-1.5 -right-1.5 bg-amber-400 text-slate-900 text-[10px] font-extrabold px-1.5 py-0.5 rounded-full shadow">
+            0
+          </span>
+        </button>
+      </nav>
+    </header>
+
+    <!-- 메인 콘텐츠 영역 -->
+    <main class="flex-1 bg-slate-50/70 p-4 sm:p-8">
+      
+      <!-- ================= 1. 주문하기 화면 ================= -->
+      <section id="view-order" class="space-y-8">
+        <!-- 섹션 타이틀 -->
+        <div class="text-center">
+          <h2 class="text-xl sm:text-2xl font-bold text-slate-800 inline-block pb-2 border-b-[3px] border-[#2563eb]">
+            메뉴
+          </h2>
+          <p class="text-xs sm:text-sm text-slate-500 mt-2">원하시는 커피와 옵션을 선택한 후 장바구니에 담아주세요.</p>
+        </div>
+
+        <!-- 3열 메뉴 카드 그리드 -->
+        <div id="menu-grid" class="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <!-- JavaScript로 렌더링 -->
+        </div>
+
+        <!-- 하단 장바구니 영역 (2분할 레이아웃) -->
+        <div class="bg-white rounded-2xl shadow-md border border-slate-200/90 p-5 sm:p-6 transition-all">
+          <div class="flex items-center justify-between pb-4 mb-4 border-b border-slate-100">
+            <div class="flex items-center gap-2">
+              <div class="w-8 h-8 rounded-lg bg-blue-50 text-[#2563eb] flex items-center justify-center">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <circle cx="8" cy="21" r="1"/><circle cx="19" cy="21" r="1"/>
+                  <path d="M2.05 2.05h2l2.66 12.42a2 2 0 0 0 2 1.58h9.78a2 2 0 0 0 1.95-1.57l1.65-7.43H5.12"/>
+                </svg>
+              </div>
+              <h3 class="text-lg font-bold text-slate-800">장바구니</h3>
+              <span id="cart-count-pill" class="text-xs font-semibold bg-blue-100 text-[#2563eb] px-2.5 py-0.5 rounded-full">0개</span>
+            </div>
+            <button 
+              id="clear-cart-btn" 
+              onclick="clearCart()" 
+              class="hidden text-xs text-slate-400 hover:text-red-500 font-medium transition-colors cursor-pointer">
+              전체 비우기
+            </button>
+          </div>
+
+          <!-- 장바구니 2분할 컨테이너: 왼쪽(주문 내역), 오른쪽(총 금액 및 주문하기 버튼) -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            <!-- 왼쪽: 주문 내역 리스트 -->
+            <div id="cart-items-container" class="lg:col-span-8 space-y-3">
+              <!-- JavaScript로 렌더링 -->
+            </div>
+
+            <!-- 오른쪽: 총 금액 & 주문하기 버튼 -->
+            <div class="lg:col-span-4 bg-slate-50 rounded-xl p-5 border border-slate-200/80 flex flex-col justify-between gap-4">
+              <div class="flex items-center justify-between">
+                <span class="text-sm sm:text-base font-bold text-slate-700">총 금액</span>
+                <span id="cart-total-price" class="text-xl sm:text-2xl font-extrabold text-[#2563eb]">0원</span>
+              </div>
+              <button 
+                id="submit-order-btn" 
+                onclick="submitOrder()" 
+                disabled
+                class="w-full py-3.5 px-4 rounded-xl font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-[0.99] disabled:bg-slate-300 disabled:cursor-not-allowed transition-all shadow-sm cursor-pointer">
+                주문하기
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ================= 2. 관리자 화면 ================= -->
+      <section id="view-admin" class="hidden space-y-7">
+        <!-- 상단 안내 및 데이터 초기화 버튼 -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 bg-blue-50/80 border border-blue-100 rounded-xl px-4 py-3">
+          <div class="flex items-center gap-2 text-xs sm:text-sm text-blue-800">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-[#2563eb] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/>
+            </svg>
+            <span>주문 내역과 재고 수량은 브라우저에 자동 저장되며 실시간으로 연동됩니다.</span>
+          </div>
+          <button 
+            onclick="openResetConfirm()" 
+            class="self-end sm:self-auto text-xs font-semibold text-slate-600 hover:text-red-600 bg-white hover:bg-red-50 border border-slate-200 px-3 py-1.5 rounded-lg transition-colors cursor-pointer shrink-0">
+            샘플 데이터 초기화
+          </button>
+        </div>
+
+        <!-- 1) 관리자 대시보드 섹션 (4개 요약 카드 가로 배치) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="text-center mb-5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 inline-block pb-1.5 border-b-[3px] border-[#2563eb]">
+              관리자 대시보드
+            </h2>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">총 주문</p>
+              <p id="stat-total" class="text-2xl sm:text-3xl font-extrabold text-[#2563eb] mt-1.5">0</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">주문 접수</p>
+              <p id="stat-received" class="text-2xl sm:text-3xl font-extrabold text-[#2563eb] mt-1.5">0</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">제조 중</p>
+              <p id="stat-making" class="text-2xl sm:text-3xl font-extrabold text-amber-500 mt-1.5">0</p>
+            </div>
+            <div class="bg-slate-50 border border-slate-200/80 rounded-xl p-4 text-center">
+              <p class="text-xs sm:text-sm font-semibold text-slate-500">제조 완료</p>
+              <p id="stat-completed" class="text-2xl sm:text-3xl font-extrabold text-emerald-600 mt-1.5">0</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2) 재고 현황 섹션 (3개 메뉴 카드) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="text-center mb-5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 inline-block pb-1.5 border-b-[3px] border-[#2563eb]">
+              재고 현황
+            </h2>
+          </div>
+          <div id="inventory-grid" class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <!-- JavaScript로 렌더링 -->
+          </div>
+        </div>
+
+        <!-- 3) 주문 현황 섹션 (최신 주문이 맨 위) -->
+        <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-5 sm:p-6">
+          <div class="text-center mb-5">
+            <h2 class="text-lg sm:text-xl font-bold text-slate-800 inline-block pb-1.5 border-b-[3px] border-[#2563eb]">
+              주문 현황
+            </h2>
+          </div>
+          <div id="order-list-container" class="space-y-3">
+            <!-- JavaScript로 렌더링 -->
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- 푸터 -->
+    <footer class="bg-white border-t border-slate-200 px-6 py-4 text-center text-xs text-slate-400">
+      COZY Coffee Order App &middot; 7장 커피 주문 앱 개발하기 실습 구현체
+    </footer>
+  </div>
+
+  <!-- 커스텀 알림/확인 모달 (alert/confirm 대체) -->
+  <div id="custom-modal" class="hidden fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-sm w-full p-6 border border-slate-100 animate-modal text-center">
+      <div id="modal-icon" class="w-12 h-12 rounded-full bg-blue-50 text-[#2563eb] mx-auto flex items-center justify-center mb-4">
+        <!-- 아이콘 동적 삽입 -->
+      </div>
+      <h3 id="modal-title" class="text-lg font-bold text-slate-800 mb-2">알림</h3>
+      <p id="modal-message" class="text-sm text-slate-600 leading-relaxed mb-6">메시지 내용</p>
+      <div id="modal-actions" class="flex items-center justify-center gap-2">
+        <!-- 버튼 동적 삽입 -->
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * =========================================================================
+     * COZY - 커피 주문 앱 상태 관리 및 비즈니스 로직
+     * PDF 7장(PRD, 와이어프레임, 프런트엔드/백엔드 명세) 기반
+     * =========================================================================
+     */
+
+    const STORAGE_KEY = 'cozy_coffee_order_app_v1';
+
+    // 초기 기본 메뉴 데이터 (PDF 7-2 및 7-3 명세 준수)
+    const DEFAULT_MENUS = [
+      {
+        id: 1,
+        name: '아메리카노(ICE)',
+        price: 4000,
+        description: '깔끔한 아이스 아메리카노',
+        image: 'https://images.unsplash.com/photo-1517701550927-30cf4ba1dba5?auto=format&fit=crop&w=800&q=80',
+        fallbackBg: 'dbeafe',
+        stock: 10
+      },
+      {
+        id: 2,
+        name: '아메리카노(HOT)',
+        price: 4000,
+        description: '따뜻한 핫 아메리카노',
+        image: 'https://images.unsplash.com/photo-1514432324607-a09d9b4aefdd?auto=format&fit=crop&w=800&q=80',
+        fallbackBg: 'fee2e2',
+        stock: 10
+      },
+      {
+        id: 3,
+        name: '카페라떼',
+        price: 5000,
+        description: '부드러운 카페라떼',
+        image: 'https://images.unsplash.com/photo-1570968915860-54d5c301fa9f?auto=format&fit=crop&w=800&q=80',
+        fallbackBg: 'fef3c7',
+        stock: 10
+      }
+    ];
+
+    // 옵션 정의
+    const MENU_OPTIONS = [
+      { id: 'shot', name: '샷 추가', price: 500 },
+      { id: 'syrup', name: '시럽 추가', price: 0 }
+    ];
+
+    // 초기 샘플 주문 1건 ('주문 접수' 상태)
+    function createDefaultOrders() {
+      const now = new Date();
+      return [
+        {
+          id: 1001,
+          createdAt: formatKoreanDateTime(now),
+          items: [
+            {
+              menuId: 1,
+              menuName: '아메리카노(ICE)',
+              options: [],
+              unitPrice: 4000,
+              quantity: 1
+            }
+          ],
+          totalPrice: 4000,
+          status: '주문 접수' // '주문 접수' -> '제조 중' -> '제조 완료'
+        }
+      ];
+    }
+
+    // 애플리케이션 전역 상태
+    let state = {
+      currentTab: 'order', // 'order' | 'admin'
+      menus: [],
+      cart: [],
+      orders: []
+    };
+
+    /**
+     * 날짜 및 시간 포맷팅 함수 (예: 2026. 12. 8. 오후 5:55:00)
+     */
+    function formatKoreanDateTime(dateObj) {
+      const year = dateObj.getFullYear();
+      const month = dateObj.getMonth() + 1;
+      const day = dateObj.getDate();
+      let hours = dateObj.getHours();
+      const minutes = String(dateObj.getMinutes()).padStart(2, '0');
+      const seconds = String(dateObj.getSeconds()).padStart(2, '0');
+      const ampm = hours >= 12 ? '오후' : '오전';
+      hours = hours % 12;
+      hours = hours ? hours : 12; // 0시는 12시로 표시
+      return `${year}. ${month}. ${day}. ${ampm} ${hours}:${minutes}:${seconds}`;
+    }
+
+    /**
+     * 금액 콤마 포맷팅
+     */
+    function formatPrice(amount) {
+      return amount.toLocaleString('ko-KR') + '원';
+    }
+
+    /**
+     * localStorage에서 데이터 불러오기
+     */
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          state.menus = Array.isArray(parsed.menus) && parsed.menus.length ? parsed.menus : JSON.parse(JSON.stringify(DEFAULT_MENUS));
+          state.cart = Array.isArray(parsed.cart) ? parsed.cart : [];
+          state.orders = Array.isArray(parsed.orders) ? parsed.orders : createDefaultOrders();
+        } else {
+          state.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+          state.cart = [];
+          state.orders = createDefaultOrders();
+          saveState();
+        }
+      } catch (err) {
+        console.error('상태 로드 중 오류:', err);
+        state.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+        state.cart = [];
+        state.orders = createDefaultOrders();
+      }
+    }
+
+    /**
+     * localStorage에 현재 상태 저장하기
+     */
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          menus: state.menus,
+          cart: state.cart,
+          orders: state.orders
+        }));
+      } catch (err) {
+        console.error('상태 저장 중 오류:', err);
+      }
+    }
+
+    /**
+     * 상단 내비게이션 탭 전환 ('order' 또는 'admin')
+     */
+    function switchTab(tab) {
+      state.currentTab = tab;
+      const orderView = document.getElementById('view-order');
+      const adminView = document.getElementById('view-admin');
+      const navOrder = document.getElementById('nav-order');
+      const navAdmin = document.getElementById('nav-admin');
+
+      if (tab === 'order') {
+        orderView.classList.remove('hidden');
+        adminView.classList.add('hidden');
+
+        navOrder.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white bg-white text-[#2563eb] shadow-sm cursor-pointer';
+        navAdmin.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white/80 bg-transparent text-white hover:bg-white hover:text-[#2563eb] cursor-pointer relative';
+        renderMenuGrid();
+        renderCart();
+      } else {
+        orderView.classList.add('hidden');
+        adminView.classList.remove('hidden');
+
+        navAdmin.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white bg-white text-[#2563eb] shadow-sm cursor-pointer relative';
+        navOrder.className = 'px-4 py-2 rounded-xl text-sm font-bold transition-all duration-200 border border-white/80 bg-transparent text-white hover:bg-white hover:text-[#2563eb] cursor-pointer';
+        renderAdminView();
+      }
+      updateAdminBadge();
+    }
+
+    /**
+     * 관리자 버튼 우측 상단 미완료 주문 배지 업데이트
+     */
+    function updateAdminBadge() {
+      const activeOrdersCount = state.orders.filter(o => o.status !== '제조 완료').length;
+      const badge = document.getElementById('admin-badge');
+      if (activeOrdersCount > 0) {
+        badge.textContent = activeOrdersCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    /**
+     * =========================================================================
+     * 주문하기 화면 렌더링 및 인터랙션
+     * =========================================================================
+     */
+    function renderMenuGrid() {
+      const grid = document.getElementById('menu-grid');
+      grid.innerHTML = state.menus.map(menu => {
+        const isSoldOut = menu.stock <= 0;
+        const placeholderUrl = `https://placehold.co/600x400/${menu.fallbackBg}/1e293b?text=${encodeURIComponent(menu.name)}`;
+
+        return `
+          <article class="bg-white rounded-2xl border border-slate-200/90 shadow-sm hover:shadow-md transition-all duration-200 overflow-hidden flex flex-col ${isSoldOut ? 'opacity-80' : ''}">
+            <!-- 메뉴 이미지 영역 -->
+            <div class="relative aspect-[16/10] bg-slate-100 overflow-hidden">
+              <img 
+                src="${menu.image}" 
+                alt="${menu.name}" 
+                onerror="this.onerror=null; this.src='${placeholderUrl}';"
+                class="w-full h-full object-cover transition-transform duration-300 ${isSoldOut ? 'grayscale' : 'hover:scale-105'}"
+              />
+              ${isSoldOut ? `
+                <div class="absolute inset-0 bg-slate-900/55 flex items-center justify-center backdrop-blur-[1px]">
+                  <span class="bg-red-600 text-white text-sm font-extrabold px-4 py-1.5 rounded-full tracking-wider shadow-md">
+                    품절
+                  </span>
+                </div>
+              ` : `
+                <span class="absolute top-3 right-3 bg-white/90 backdrop-blur-xs text-slate-700 text-[11px] font-bold px-2.5 py-1 rounded-full shadow-xs">
+                  남은 수량 ${menu.stock}개
+                </span>
+              `}
+            </div>
+
+            <!-- 메뉴 정보 및 옵션 선택 -->
+            <div class="p-5 flex-1 flex flex-col justify-between">
+              <div>
+                <div class="flex items-baseline justify-between gap-2">
+                  <h3 class="text-lg font-bold text-slate-800">${menu.name}</h3>
+                </div>
+                <p class="text-base font-extrabold text-[#2563eb] mt-1">${formatPrice(menu.price)}</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1.5">${menu.description}</p>
+
+                <!-- 옵션 체크박스 (세로 간격 컴팩트하게 구성) -->
+                <div class="mt-4 pt-3 border-t border-slate-100 space-y-1.5">
+                  ${MENU_OPTIONS.map(opt => `
+                    <label class="flex items-center gap-2 text-xs sm:text-[13px] text-slate-600 select-none ${isSoldOut ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:text-slate-900'}">
+                      <input 
+                        type="checkbox" 
+                        id="opt-${menu.id}-${opt.id}" 
+                        value="${opt.id}"
+                        ${isSoldOut ? 'disabled' : ''}
+                        class="w-3.5 h-3.5 rounded border-slate-300 text-[#2563eb] focus:ring-[#2563eb] cursor-pointer"
+                      />
+                      <span>${opt.name} (${opt.price > 0 ? '+' + formatPrice(opt.price) : '+0원'})</span>
+                    </label>
+                  `).join('')}
+                </div>
+              </div>
+
+              <!-- 담기 버튼 -->
+              <button 
+                onclick="addToCart(${menu.id})" 
+                ${isSoldOut ? 'disabled' : ''}
+                class="mt-5 w-full py-2.5 px-4 rounded-xl text-sm font-bold transition-all duration-150 ${
+                  isSoldOut 
+                    ? 'bg-slate-200 text-slate-500 cursor-not-allowed' 
+                    : 'bg-[#2563eb] text-white hover:bg-[#1d4ed8] active:scale-[0.98] shadow-xs cursor-pointer'
+                }">
+                ${isSoldOut ? '품절' : '담기'}
+              </button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 장바구니에 메뉴 담기 (동일 메뉴 + 동일 옵션 조합은 수량 +1 합산)
+     */
+    function addToCart(menuId) {
+      const menu = state.menus.find(m => m.id === menuId);
+      if (!menu || menu.stock <= 0) {
+        showAlertModal('품절 안내', '죄송합니다. 해당 메뉴는 현재 품절되었습니다.', 'warning');
+        return;
+      }
+
+      // 선택된 옵션 수집
+      const selectedOptions = [];
+      let optionExtraPrice = 0;
+
+      MENU_OPTIONS.forEach(opt => {
+        const checkbox = document.getElementById(`opt-${menuId}-${opt.id}`);
+        if (checkbox && checkbox.checked) {
+          selectedOptions.push(opt.name);
+          optionExtraPrice += opt.price;
+          // 담은 후 체크박스 초기화
+          checkbox.checked = false;
+        }
+      });
+
+      const unitPrice = menu.price + optionExtraPrice;
+      // 동일 메뉴 + 동일 옵션 판별을 위한 고유 키 생성
+      const optionKey = selectedOptions.slice().sort().join(',');
+      const cartKey = `${menu.id}::${optionKey}`;
+
+      // 현재 장바구니에 담긴 해당 메뉴의 총 수량 계산 (재고 초과 방지)
+      const currentMenuCartQty = state.cart
+        .filter(item => item.menuId === menuId)
+        .reduce((sum, item) => sum + item.quantity, 0);
+
+      if (currentMenuCartQty + 1 > menu.stock) {
+        showAlertModal(
+          '재고 부족',
+          `${menu.name}의 남은 재고는 ${menu.stock}개입니다. 더 이상 담을 수 없습니다.`,
+          'warning'
+        );
+        return;
+      }
+
+      const existingItem = state.cart.find(item => item.cartKey === cartKey);
+      if (existingItem) {
+        existingItem.quantity += 1;
+      } else {
+        state.cart.push({
+          cartKey,
+          menuId: menu.id,
+          menuName: menu.name,
+          options: selectedOptions,
+          unitPrice,
+          quantity: 1
+        });
+      }
+
+      saveState();
+      renderCart();
+    }
+
+    /**
+     * 장바구니 항목 수량 조절
+     */
+    function updateCartQuantity(cartKey, delta) {
+      const index = state.cart.findIndex(item => item.cartKey === cartKey);
+      if (index === -1) return;
+
+      const item = state.cart[index];
+      const newQty = item.quantity + delta;
+
+      if (newQty <= 0) {
+        state.cart.splice(index, 1);
+      } else {
+        // 재고 확인
+        const menu = state.menus.find(m => m.id === item.menuId);
+        const otherQty = state.cart
+          .filter(c => c.menuId === item.menuId && c.cartKey !== cartKey)
+          .reduce((sum, c) => sum + c.quantity, 0);
+
+        if (menu && (otherQty + newQty > menu.stock)) {
+          showAlertModal(
+            '재고 부족',
+            `${menu.name}의 현재 최대 주문 가능 수량은 ${menu.stock}개입니다.`,
+            'warning'
+          );
+          return;
+        }
+        item.quantity = newQty;
+      }
+
+      saveState();
+      renderCart();
+    }
+
+    /**
+     * 장바구니 개별 항목 삭제
+     */
+    function removeCartItem(cartKey) {
+      state.cart = state.cart.filter(item => item.cartKey !== cartKey);
+      saveState();
+      renderCart();
+    }
+
+    /**
+     * 장바구니 전체 비우기
+     */
+    function clearCart() {
+      state.cart = [];
+      saveState();
+      renderCart();
+    }
+
+    /**
+     * 장바구니 렌더링
+     */
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const totalEl = document.getElementById('cart-total-price');
+      const submitBtn = document.getElementById('submit-order-btn');
+      const countPill = document.getElementById('cart-count-pill');
+      const clearBtn = document.getElementById('clear-cart-btn');
+
+      const totalCount = state.cart.reduce((sum, item) => sum + item.quantity, 0);
+      const totalPrice = state.cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
+
+      countPill.textContent = `${totalCount}개`;
+      totalEl.textContent = formatPrice(totalPrice);
+
+      if (state.cart.length === 0) {
+        clearBtn.classList.add('hidden');
+        submitBtn.disabled = true;
+        container.innerHTML = `
+          <div class="py-10 text-center bg-slate-50/70 rounded-xl border border-dashed border-slate-200">
+            <p class="text-sm text-slate-400 font-medium">장바구니가 비어있습니다.</p>
+            <p class="text-xs text-slate-400 mt-1">위 메뉴에서 원하시는 커피를 담아주세요.</p>
+          </div>
+        `;
+        return;
+      }
+
+      clearBtn.classList.remove('hidden');
+      submitBtn.disabled = false;
+
+      container.innerHTML = state.cart.map(item => {
+        const optionText = item.options.length > 0 ? ` (${item.options.join(', ')})` : '';
+        const itemTotal = item.unitPrice * item.quantity;
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-50/80 border border-slate-200/70">
+            <!-- 메뉴명 및 선택 옵션 -->
+            <div class="flex-1 min-w-0">
+              <p class="text-sm sm:text-[15px] font-bold text-slate-800 truncate">
+                ${item.menuName}<span class="font-medium text-slate-500">${optionText}</span>
+              </p>
+              <p class="text-xs text-slate-400 mt-0.5">개당 ${formatPrice(item.unitPrice)}</p>
+            </div>
+
+            <!-- 항목별 합계 금액 + 수량 조절 버튼 + 삭제 -->
+            <div class="flex items-center justify-between sm:justify-end gap-4">
+              <span class="text-sm sm:text-base font-bold text-[#2563eb] min-w-[76px] text-right">
+                ${formatPrice(itemTotal)}
+              </span>
+
+              <div class="flex items-center bg-white border border-slate-200 rounded-lg overflow-hidden shadow-2xs">
+                <button 
+                  onclick="updateCartQuantity('${item.cartKey}', -1)" 
+                  aria-label="수량 감소"
+                  class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold text-sm transition-colors cursor-pointer">
+                  -
+                </button>
+                <span class="w-8 text-center text-xs sm:text-sm font-bold text-slate-800 select-none">
+                  ${item.quantity}
+                </span>
+                <button 
+                  onclick="updateCartQuantity('${item.cartKey}', 1)" 
+                  aria-label="수량 증가"
+                  class="w-7 h-7 flex items-center justify-center text-slate-600 hover:bg-slate-100 font-bold text-sm transition-colors cursor-pointer">
+                  +
+                </button>
+              </div>
+
+              <button 
+                onclick="removeCartItem('${item.cartKey}')" 
+                aria-label="항목 삭제"
+                class="text-slate-400 hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
+                title="삭제">
+                <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>
+                </svg>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 주문하기 버튼 클릭 처리
+     * - 재고 검증 및 차감
+     * - 관리자 주문 현황에 추가 (기본 상태: '주문 접수')
+     * - 장바구니 초기화 및 성공 알림 표시
+     */
+    function submitOrder() {
+      if (state.cart.length === 0) return;
+
+      // 1. 메뉴별 총 주문 수량 합산 후 재고 부족 여부 최종 검증
+      const requestedByMenu = {};
+      state.cart.forEach(item => {
+        requestedByMenu[item.menuId] = (requestedByMenu[item.menuId] || 0) + item.quantity;
+      });
+
+      for (const [menuIdStr, reqQty] of Object.entries(requestedByMenu)) {
+        const menu = state.menus.find(m => m.id === Number(menuIdStr));
+        if (!menu || menu.stock < reqQty) {
+          showAlertModal(
+            '재고 부족',
+            `${menu ? menu.name : '선택한 메뉴'}의 재고가 부족하여 주문을 완료할 수 없습니다.`,
+            'warning'
+          );
+          return;
+        }
+      }
+
+      // 2. 재고 차감
+      for (const [menuIdStr, reqQty] of Object.entries(requestedByMenu)) {
+        const menu = state.menus.find(m => m.id === Number(menuIdStr));
+        if (menu) {
+          menu.stock -= reqQty;
+        }
+      }
+
+      // 3. 새 주문 객체 생성 및 주문 목록 최상단에 추가
+      const totalPrice = state.cart.reduce((sum, item) => sum + (item.unitPrice * item.quantity), 0);
+      const newOrder = {
+        id: Date.now(),
+        createdAt: formatKoreanDateTime(new Date()),
+        items: state.cart.map(item => ({
+          menuId: item.menuId,
+          menuName: item.menuName,
+          options: [...item.options],
+          unitPrice: item.unitPrice,
+          quantity: item.quantity
+        })),
+        totalPrice,
+        status: '주문 접수'
+      };
+
+      state.orders.unshift(newOrder);
+
+      // 4. 장바구니 초기화 및 상태 저장
+      state.cart = [];
+      saveState();
+
+      // 5. UI 갱신 및 완료 모달 표시
+      renderMenuGrid();
+      renderCart();
+      updateAdminBadge();
+
+      showAlertModal(
+        '주문 완료',
+        '주문이 성공적으로 완료되었습니다!',
+        'success'
+      );
+    }
+
+    /**
+     * =========================================================================
+     * 관리자 화면 렌더링 및 인터랙션
+     * =========================================================================
+     */
+    function renderAdminView() {
+      renderDashboardStats();
+      renderInventoryGrid();
+      renderOrderList();
+    }
+
+    /**
+     * 1) 관리자 대시보드 통계 업데이트
+     */
+    function renderDashboardStats() {
+      const total = state.orders.length;
+      const received = state.orders.filter(o => o.status === '주문 접수').length;
+      const making = state.orders.filter(o => o.status === '제조 중').length;
+      const completed = state.orders.filter(o => o.status === '제조 완료').length;
+
+      document.getElementById('stat-total').textContent = total;
+      document.getElementById('stat-received').textContent = received;
+      document.getElementById('stat-making').textContent = making;
+      document.getElementById('stat-completed').textContent = completed;
+    }
+
+    /**
+     * 2) 재고 현황 렌더링 (메뉴명, 수량, 상태 배지 가로 나란히 배치 + -, + 버튼)
+     */
+    function renderInventoryGrid() {
+      const grid = document.getElementById('inventory-grid');
+      grid.innerHTML = state.menus.map(menu => {
+        let statusText = '정상';
+        let statusClass = 'bg-emerald-100 text-emerald-700 border-emerald-200';
+
+        if (menu.stock === 0) {
+          statusText = '품절';
+          statusClass = 'bg-red-100 text-red-700 border-red-200';
+        } else if (menu.stock < 5) {
+          statusText = '주의';
+          statusClass = 'bg-amber-100 text-amber-800 border-amber-200';
+        }
+
+        return `
+          <div class="bg-slate-50/70 border border-slate-200 rounded-xl p-4 flex flex-col items-center justify-between gap-3">
+            <!-- 메뉴명 + 재고 수량 + 상태 배지 가로 나란히 배치 -->
+            <div class="flex flex-wrap items-center justify-center gap-2 text-center">
+              <span class="text-sm sm:text-base font-bold text-slate-800">${menu.name}</span>
+              <span class="text-base sm:text-lg font-extrabold text-[#2563eb]">${menu.stock}개</span>
+              <span class="text-xs font-bold px-2.5 py-0.5 rounded-full border ${statusClass}">
+                ${statusText}
+              </span>
+            </div>
+
+            <!-- 재고 수량 조절 버튼 (-, +) -->
+            <div class="flex items-center gap-2.5">
+              <button 
+                onclick="updateStock(${menu.id}, -1)" 
+                ${menu.stock <= 0 ? 'disabled' : ''}
+                aria-label="${menu.name} 재고 감소"
+                class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-700 font-extrabold text-base hover:bg-slate-100 disabled:opacity-40 disabled:cursor-not-allowed transition-colors shadow-2xs cursor-pointer">
+                -
+              </button>
+              <button 
+                onclick="updateStock(${menu.id}, 1)" 
+                aria-label="${menu.name} 재고 증가"
+                class="w-9 h-9 rounded-lg bg-white border border-slate-300 text-slate-700 font-extrabold text-base hover:bg-slate-100 transition-colors shadow-2xs cursor-pointer">
+                +
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 관리자 재고 수량 조절 (0 미만 제한)
+     */
+    function updateStock(menuId, delta) {
+      const menu = state.menus.find(m => m.id === menuId);
+      if (!menu) return;
+
+      const nextStock = menu.stock + delta;
+      if (nextStock < 0) return;
+
+      menu.stock = nextStock;
+      saveState();
+      renderInventoryGrid();
+    }
+
+    /**
+     * 3) 주문 현황 목록 렌더링 (최신 주문 상단 표시)
+     */
+    function renderOrderList() {
+      const container = document.getElementById('order-list-container');
+
+      if (state.orders.length === 0) {
+        container.innerHTML = `
+          <div class="py-10 text-center bg-slate-50 rounded-xl border border-dashed border-slate-200">
+            <p class="text-sm text-slate-400 font-medium">접수된 주문 내역이 없습니다.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.orders.map(order => {
+        // 주문 내역 텍스트 구성
+        const itemsHtml = order.items.map(item => {
+          const optText = item.options && item.options.length > 0 ? ` (${item.options.join(', ')})` : '';
+          return `<p class="text-sm font-semibold text-slate-800">${item.menuName}${optText} <span class="text-slate-500">x ${item.quantity}</span></p>`;
+        }).join('');
+
+        // 상태별 액션 버튼 또는 배지
+        let actionHtml = '';
+        if (order.status === '주문 접수') {
+          actionHtml = `
+            <button 
+              onclick="advanceOrderStatus(${order.id})" 
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] active:scale-[0.98] transition-all shadow-xs cursor-pointer">
+              제조 시작
+            </button>
+          `;
+        } else if (order.status === '제조 중') {
+          actionHtml = `
+            <button 
+              onclick="advanceOrderStatus(${order.id})" 
+              class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-white bg-amber-500 hover:bg-amber-600 active:scale-[0.98] transition-all shadow-xs cursor-pointer">
+              제조 완료
+            </button>
+          `;
+        } else {
+          actionHtml = `
+            <span class="inline-flex items-center gap-1 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-emerald-100 text-emerald-700 border border-emerald-200">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="20 6 9 17 4 12"/>
+              </svg>
+              완료
+            </span>
+          `;
+        }
+
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-xl bg-slate-50/70 border border-slate-200 hover:border-slate-300 transition-colors">
+            <!-- 왼쪽: 주문 일시 + 주문 메뉴 내역 -->
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="text-xs font-medium text-slate-400">${order.createdAt}</span>
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                  order.status === '주문 접수' ? 'bg-blue-100 text-[#2563eb]' :
+                  order.status === '제조 중' ? 'bg-amber-100 text-amber-700' :
+                  'bg-emerald-100 text-emerald-700'
+                }">${order.status}</span>
+              </div>
+              <div class="space-y-0.5 pt-0.5">
+                ${itemsHtml}
+              </div>
+            </div>
+
+            <!-- 오른쪽: 총 결제 금액 + 상태 제어 버튼 -->
+            <div class="flex items-center justify-between sm:justify-end gap-4 pt-2 sm:pt-0 border-t sm:border-t-0 border-slate-200/70">
+              <span class="text-base font-extrabold text-[#2563eb]">
+                ${formatPrice(order.totalPrice)}
+              </span>
+              <div class="min-w-[92px] text-right">
+                ${actionHtml}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    /**
+     * 주문 상태 변경 워크플로우 ('주문 접수' -> '제조 중' -> '제조 완료')
+     */
+    function advanceOrderStatus(orderId) {
+      const order = state.orders.find(o => o.id === orderId);
+      if (!order) return;
+
+      if (order.status === '주문 접수') {
+        order.status = '제조 중';
+      } else if (order.status === '제조 중') {
+        order.status = '제조 완료';
+      }
+
+      saveState();
+      renderDashboardStats();
+      renderOrderList();
+      updateAdminBadge();
+    }
+
+    /**
+     * =========================================================================
+     * 커스텀 모달 유틸리티 (alert / confirm 대체)
+     * =========================================================================
+     */
+    function showAlertModal(title, message, type = 'success') {
+      const modal = document.getElementById('custom-modal');
+      const iconEl = document.getElementById('modal-icon');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      const actionsEl = document.getElementById('modal-actions');
+
+      titleEl.textContent = title;
+      msgEl.textContent = message;
+
+      if (type === 'success') {
+        iconEl.className = 'w-12 h-12 rounded-full bg-blue-50 text-[#2563eb] mx-auto flex items-center justify-center mb-4';
+        iconEl.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        `;
+      } else {
+        iconEl.className = 'w-12 h-12 rounded-full bg-amber-50 text-amber-500 mx-auto flex items-center justify-center mb-4';
+        iconEl.innerHTML = `
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+        `;
+      }
+
+      actionsEl.innerHTML = `
+        <button 
+          onclick="closeModal()" 
+          class="w-full py-2.5 px-5 rounded-xl text-sm font-bold text-white bg-[#2563eb] hover:bg-[#1d4ed8] transition-colors cursor-pointer">
+          확인
+        </button>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function openResetConfirm() {
+      const modal = document.getElementById('custom-modal');
+      const iconEl = document.getElementById('modal-icon');
+      const titleEl = document.getElementById('modal-title');
+      const msgEl = document.getElementById('modal-message');
+      const actionsEl = document.getElementById('modal-actions');
+
+      titleEl.textContent = '샘플 데이터 초기화';
+      msgEl.textContent = '모든 주문 내역과 재고 수량을 초기 상태(재고 각 10개, 샘플 주문 1건)로 되돌리시겠습니까?';
+
+      iconEl.className = 'w-12 h-12 rounded-full bg-red-50 text-red-500 mx-auto flex items-center justify-center mb-4';
+      iconEl.innerHTML = `
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/>
+        </svg>
+      `;
+
+      actionsEl.innerHTML = `
+        <button 
+          onclick="closeModal()" 
+          class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors cursor-pointer">
+          취소
+        </button>
+        <button 
+          onclick="confirmResetData()" 
+          class="flex-1 py-2.5 px-4 rounded-xl text-sm font-bold text-white bg-red-600 hover:bg-red-700 transition-colors cursor-pointer">
+          초기화
+        </button>
+      `;
+
+      modal.classList.remove('hidden');
+    }
+
+    function confirmResetData() {
+      state.menus = JSON.parse(JSON.stringify(DEFAULT_MENUS));
+      state.cart = [];
+      state.orders = createDefaultOrders();
+      saveState();
+      closeModal();
+      renderAdminView();
+      updateAdminBadge();
+      showAlertModal('초기화 완료', '초기 샘플 데이터로 복원되었습니다.', 'success');
+    }
+
+    function closeModal() {
+      document.getElementById('custom-modal').classList.add('hidden');
+    }
+
+    // 앱 초기화 및 최초 렌더링
+    window.addEventListener('DOMContentLoaded', () => {
+      loadState();
+      renderMenuGrid();
+      renderCart();
+      updateAdminBadge();
+    });
+  </script>
+</body>
+</html>
